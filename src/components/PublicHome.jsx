@@ -108,7 +108,7 @@ function PublicMatchesTab({ tournament, onOpenMatch }) {
     );
   }
 
-  function MatchAccordion({ id, title, meta, badge, matches, callout }) {
+  function MatchAccordion({ id, title, meta, badge, matches }) {
     const open = expandedIds.includes(id);
     const closedCount = matches.filter(m => m.status === "closed").length;
     return (
@@ -131,7 +131,6 @@ function PublicMatchesTab({ tournament, onOpenMatch }) {
         </button>
         {open && (
           <div className="mp-match-accordion-body">
-            {callout}
             {matches.length === 0 ? (
               <div className="font-meta-sm t-faint ta-center pad-lg">No matches yet</div>
             ) : (
@@ -220,7 +219,6 @@ function PublicMatchesTab({ tournament, onOpenMatch }) {
           </div>
           {groups.map(g => {
             const gMatches = tournament.matches.filter(m => m.groupId === g.id && !m.isBye);
-            const eliminatedFlags = g.eliminatedWithMatchesRemaining || [];
             const pendingCount = gMatches.filter(m => m.status !== "closed").length;
             return (
               <MatchAccordion
@@ -240,18 +238,6 @@ function PublicMatchesTab({ tournament, onOpenMatch }) {
                   </span>
                 }
                 matches={gMatches}
-                callout={
-                  eliminatedFlags.length > 0 ? (
-                    <div className="mp-callout">
-                      {eliminatedFlags.map(id => {
-                        const t = tournament.teams.find(t2 => t2.id === id);
-                        return (
-                          <div key={id}>⚠ {t?.name} is eliminated — remaining match may be rescheduled</div>
-                        );
-                      })}
-                    </div>
-                  ) : null
-                }
               />
             );
           })}
