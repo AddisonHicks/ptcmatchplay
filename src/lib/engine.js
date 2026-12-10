@@ -265,28 +265,6 @@ export function evaluateGroup(group, teamIds, allMatches, advancersPerGroup) {
   return { groupRound: 1, groupStatus: "done", winnerIds, eliminatedIds, newMatches: [] };
 }
 
-export function getEliminatedWithMatchesRemaining(group, teamIds, allMatches) {
-  if (teamIds.length !== 4) return [];
-  const groupMatches = allMatches.filter(m => m.groupId === group.id && m.groupPhase);
-  const allClosed = groupMatches.every(m => m.status === "closed");
-  if (allClosed) return [];
-
-  const stats = {};
-  teamIds.forEach(id => { stats[id] = { w: 0, l: 0 }; });
-  groupMatches.filter(m => m.status === "closed" && !m.isBye).forEach(m => {
-    if (m.result === "A") { stats[m.teamA].w++; if (m.teamB) stats[m.teamB].l++; }
-    else if (m.result === "B") { stats[m.teamA].l++; if (m.teamB) stats[m.teamB].w++; }
-  });
-
-  return teamIds.filter(id => {
-    if (stats[id].l < 2) return false;
-    const hasMatchesLeft = groupMatches.some(m =>
-      m.status !== "closed" && (m.teamA === id || m.teamB === id)
-    );
-    return hasMatchesLeft;
-  });
-}
-
 export function makeBracketMatch(slot, teamA, teamB, bracketRound = 1) {
   const isBye = !teamB;
   return {
@@ -391,14 +369,11 @@ export function advanceGroupIfReady(tournament, groupId) {
   const advancersPerGroup = tournament.advancersPerGroup || 1;
   const { groupRound, groupStatus, winnerIds, eliminatedIds, newMatches } = evaluateGroup(group, teamIds, tournament.matches, advancersPerGroup);
 
-  const eliminatedWithMatchesRemaining = getEliminatedWithMatchesRemaining(group, teamIds, tournament.matches);
-
   const updatedGroups = tournament.groups.map(g =>
     g.id === groupId ? {
       ...g, round: groupRound, status: groupStatus,
       winnerIds: winnerIds?.length ? winnerIds : (g.winnerIds || []),
       winnerId: winnerIds?.[0] || g.winnerId,
-      eliminatedWithMatchesRemaining,
     } : g
   );
   const updatedTeams = tournament.teams.map(t => {
@@ -528,7 +503,6 @@ export function initTournament({
     name: (typeof groupNames[i] === "string" && groupNames[i].trim()) ? groupNames[i].trim() : groupLabel(i),
     index: i,
     round: 1, status: "playing", winnerId: null, winnerIds: [],
-    eliminatedWithMatchesRemaining: [],
   }));
   const groupMap = {};
   groups.forEach(g => { groupMap[g.id] = []; });

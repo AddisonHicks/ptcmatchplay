@@ -1232,7 +1232,6 @@ function AdminTournamentDetail({ tournament, onSaveMatch, onUpdateTournament, on
     if (!gMatches.length) return null;
     const closedCount = gMatches.filter(m => m.status === "closed").length;
     const pendingCount = gMatches.filter(m => m.status !== "closed").length;
-    const eliminatedFlags = g.eliminatedWithMatchesRemaining || [];
     return (
       <AdminAccordion
         id={g.id}
@@ -1247,19 +1246,6 @@ function AdminTournamentDetail({ tournament, onSaveMatch, onUpdateTournament, on
           </>
         }
       >
-        {eliminatedFlags.length > 0 && (
-          <div className="mp-callout">
-            <div className="font-label t-accent mb-6">Eliminated — Coordinate Remaining Match</div>
-            {eliminatedFlags.map(id => {
-              const t = tournament.teams.find(t2 => t2.id === id);
-              return (
-                <div key={id} className="font-meta-sm t-muted">
-                  {t?.name} is 0-2 and eliminated but has matches remaining
-                </div>
-              );
-            })}
-          </div>
-        )}
         {gMatches.map(m => <AdminMatchRow key={m.id} m={m} />)}
       </AdminAccordion>
     );
